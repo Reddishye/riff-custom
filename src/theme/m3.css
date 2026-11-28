@@ -1,0 +1,661 @@
+/* Dotfiles look: the visual language of the illogical-impulse Quickshell
+ * setup, not just its colors.
+ *
+ *  - Layers: the window is layer 0 (`background`); panels float on it as
+ *    rounded cards in layer 1 (`surface_container_low`); things inside panels
+ *    hover into layer 2 (`surface_container`).
+ *  - Shapes: 23 px panels, 17 px cards, 12 px rows, pills for everything you
+ *    press; the play button morphs between a circle and a rounded square.
+ *  - Type: Rubik for text, Gabarito for titles, `outline` for subtext.
+ *
+ * Colors come from libadwaita's named colors and the m3_* fallbacks below.
+ * When the matugen palette is found, theme/mod.rs redefines them from it at a
+ * higher priority, live, every time the wallpaper changes. */
+
+@define-color m3_background @window_bg_color;
+@define-color m3_primary @accent_bg_color;
+@define-color m3_on_primary @accent_fg_color;
+@define-color m3_primary_container alpha(@accent_bg_color, 0.3);
+@define-color m3_on_primary_container @window_fg_color;
+@define-color m3_secondary_container alpha(@accent_bg_color, 0.22);
+@define-color m3_on_secondary_container @window_fg_color;
+@define-color m3_surface_container_low mix(@window_bg_color, @window_fg_color, 0.04);
+@define-color m3_surface_container mix(@window_bg_color, @window_fg_color, 0.07);
+@define-color m3_surface_container_high mix(@window_bg_color, @window_fg_color, 0.11);
+@define-color m3_surface_container_highest mix(@window_bg_color, @window_fg_color, 0.15);
+@define-color m3_on_surface_variant alpha(@window_fg_color, 0.8);
+@define-color m3_outline alpha(@window_fg_color, 0.55);
+@define-color m3_outline_variant alpha(@window_fg_color, 0.15);
+@define-color m3_inverse_surface @window_fg_color;
+@define-color m3_inverse_on_surface @window_bg_color;
+
+/* The unplayed part of the wavy progress. */
+@define-color ii_progress_track mix(@m3_secondary_container, @m3_on_secondary_container, 0.18);
+
+/* ii's hover/press overlays: the content color over the layer. */
+@define-color ii_hover alpha(@window_fg_color, 0.08);
+@define-color ii_active alpha(@window_fg_color, 0.14);
+
+/* ───── Typography ───── */
+
+window,
+popover,
+dialog,
+tooltip,
+toast {
+  font-family: "Rubik", sans-serif;
+}
+
+.title-1,
+.title-2,
+.title-3,
+.title-4,
+.heading,
+windowtitle .title,
+statuspage .title,
+.details-header__title,
+.lyrics-title {
+  font-family: "Gabarito", "Rubik", sans-serif;
+  font-weight: 700;
+}
+
+.dim-label,
+.caption,
+windowtitle .subtitle {
+  color: @m3_outline;
+  opacity: 1;
+}
+
+.numeric,
+.seek-time-label {
+  font-feature-settings: "tnum";
+}
+
+/* ───── Shell: floating panels on layer 0 ───── */
+
+window.background {
+  background-color: @m3_background;
+}
+
+/* The navigation drawer sits directly on the window, like ii's sidebars. */
+.shell-sidebar,
+.shell-sidebar .navigation-sidebar,
+.shell-sidebar headerbar {
+  background: none;
+  box-shadow: none;
+}
+
+/* Ends where the content card ends, above the playback bar. */
+.shell-sidebar {
+  margin-bottom: 8px;
+}
+
+/* No development-build stripes in the floating panels' header bars. */
+.shell-sidebar headerbar > windowhandle,
+.shell-content headerbar > windowhandle {
+  background-image: none;
+}
+
+/* Content, queue and lyrics are rounded cards in layer 1. */
+.shell-content {
+  margin: 8px 8px 8px 8px;
+  border-radius: 23px;
+  background-color: @m3_surface_container_low;
+}
+
+.shell-content headerbar,
+.shell-content stack,
+.utility-panel__header {
+  background: none;
+  box-shadow: none;
+}
+
+.shell-content headerbar windowtitle .title {
+  font-size: 17px;
+}
+
+.navigation-panel__resize-handle,
+.utility-panel__resize-handle {
+  background: none;
+}
+
+/* ───── Navigation drawer: pill rows ───── */
+
+.navigation-sidebar > row {
+  min-height: 40px;
+  margin: 1px 10px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  transition: background-color 150ms ease;
+}
+
+.navigation-sidebar > row:hover {
+  background-color: @ii_hover;
+}
+
+.navigation-sidebar > row:active {
+  background-color: @ii_active;
+}
+
+.navigation-sidebar > row:selected,
+.navigation-sidebar > row:selected:hover {
+  background-color: @m3_secondary_container;
+  color: @m3_on_secondary_container;
+}
+
+.navigation-sidebar > row.navigation-section > box > label {
+  font-family: "Gabarito", "Rubik", sans-serif;
+  font-size: 13px;
+  color: @m3_outline;
+}
+
+/* ───── Playback bar: ii's media controls ───── */
+
+/* A floating card; the blurred art fills all of it (playback_widget.rs). */
+.playback-bar {
+  margin: 0 8px 8px 8px;
+  padding: 12px 10px 4px 10px;
+  border-radius: 23px;
+  background-color: @m3_surface_container_low;
+}
+
+/* Times on both ends of the wavy progress (plain text, no tab). */
+.playback-bar .seek-time-label {
+  margin: 0 18px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  font-size: 12px;
+  color: @m3_outline;
+}
+
+.playback-bar wavyprogress {
+  margin: 0 64px;
+  color: @m3_primary;
+}
+
+.playback-bar .seek-bar {
+  margin: 0 64px;
+  padding: 0;
+  min-height: 16px;
+}
+
+.playback-bar .seek-bar trough,
+.playback-bar .seek-bar trough > highlight,
+.playback-bar .seek-bar trough > fill {
+  min-height: 16px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* ii's slider handle: a short vertical bar, shown while hovering. */
+.playback-bar .seek-bar slider {
+  min-width: 4px;
+  min-height: 20px;
+  margin: -2px 0;
+  border-radius: 2px;
+  background-color: @m3_on_secondary_container;
+  box-shadow: none;
+  outline: none;
+}
+
+.playing-image {
+  border-radius: 12px;
+}
+
+.playback-info {
+  border-radius: 17px;
+  padding: 4px;
+}
+
+.playback-info:hover {
+  background-color: @ii_hover;
+}
+
+.playback-info .heading {
+  font-family: "Rubik", sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* Play: a circle in the secondary container while paused, a rounded square
+ * in the primary color while playing. */
+.playback-button {
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 24px;
+  background-color: @m3_secondary_container;
+  color: @m3_on_secondary_container;
+  transition: border-radius 350ms cubic-bezier(0.42, 1.67, 0.21, 0.9),
+    background-color 200ms ease, color 200ms ease;
+}
+
+.playback-button:hover {
+  background-color: mix(@m3_secondary_container, @m3_on_secondary_container, 0.1);
+}
+
+.playback-button.playback-button--playing {
+  border-radius: 14px;
+  background-color: @m3_primary;
+  color: @m3_on_primary;
+}
+
+.playback-button.playback-button--playing:hover {
+  background-color: mix(@m3_primary, @m3_on_primary, 0.12);
+}
+
+.playback-bar button.flat,
+.playback-bar togglebutton.flat,
+.playback-bar menubutton > button.flat {
+  border-radius: 9999px;
+  min-width: 36px;
+  min-height: 36px;
+  color: @m3_on_surface_variant;
+}
+
+.playback-bar button.flat:hover {
+  background-color: @ii_hover;
+}
+
+.playback-bar button.flat:checked,
+.playback-bar button.shuffle-btn:checked {
+  background-color: @m3_secondary_container;
+  color: @m3_on_secondary_container;
+}
+
+/* Volume: ii's small slider. */
+.volume-slider trough {
+  min-height: 6px;
+  border-radius: 9999px;
+  background-color: @m3_secondary_container;
+}
+
+.volume-slider highlight {
+  min-height: 6px;
+  border-radius: 9999px;
+  background-color: @m3_primary;
+}
+
+/* ───── Cards and grids ───── */
+
+/* Card grids are FlowBoxes: their children hover as one rounded tile
+ * around the art and labels (Adwaita's is a 9 px rectangle). */
+flowbox > flowboxchild {
+  padding: 6px;
+  border-radius: 23px;
+  transition: background-color 150ms ease;
+}
+
+flowbox > flowboxchild:hover {
+  background-color: @ii_hover;
+}
+
+flowbox > flowboxchild:active {
+  background-color: @ii_active;
+}
+
+flowbox > flowboxchild:selected {
+  background-color: @m3_secondary_container;
+}
+
+/* Search's "Top Result" and "Songs" are layout blocks in a FlowBox, not
+ * items: no tile, no hover (here, since provider priority beats the
+ * specificity of a rule in search.css). */
+.search-overview > flowboxchild,
+.search-overview > flowboxchild:hover,
+.search-overview > flowboxchild:active,
+.search-overview > flowboxchild:selected {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
+overlay-split-view .card--square .card {
+  border-radius: 17px;
+}
+
+.card__playing {
+  border-radius: 9999px;
+  background-color: @m3_primary;
+  color: @m3_on_primary;
+}
+
+.card {
+  border-radius: 17px;
+}
+
+/* Artists stay round (card.css), over the rule above. */
+.card--round .card {
+  border-radius: 9999px;
+}
+
+/* ───── Track lists ───── */
+
+/* Flat rows like ii's lists (track_row.css groups them into one card). */
+.playlist .song__card,
+.playlist .song--disc-start .song__card,
+.playlist .song--disc-end .song__card,
+.playlist .song--disc-start.song--disc-end .song__card {
+  border-radius: 12px;
+  background: none;
+  box-shadow: none;
+}
+
+.playlist row:hover .song__card {
+  background-color: @ii_hover;
+  background-image: none;
+}
+
+.playlist row:active .song__card {
+  background-color: @ii_active;
+  background-image: none;
+}
+
+.playlist row:selected .song__card {
+  background-color: @m3_secondary_container;
+}
+
+.song__cover {
+  border-radius: 8px;
+  border: none;
+}
+
+.song--playing label.title,
+.song--playing .song__icon {
+  color: @m3_primary;
+}
+
+/* ───── Details pages ───── */
+
+.details-header__image,
+.details-page-content .details-header__image-placeholder {
+  border-radius: 23px;
+}
+
+.details-header .play__button {
+  min-width: 56px;
+  min-height: 56px;
+  border-radius: 17px;
+  background-color: @m3_primary;
+  color: @m3_on_primary;
+}
+
+.details-header .like__button,
+.details-header .shuffle__button,
+.details-header .menu__button,
+.details-header .share__button {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 9999px;
+  background-color: @m3_secondary_container;
+  color: @m3_on_secondary_container;
+}
+
+/* ───── Controls ───── */
+
+headerbar button,
+button.pill,
+button.suggested-action,
+button.destructive-action,
+button.flat:not(.link) {
+  border-radius: 9999px;
+}
+
+button.flat:not(.link):hover {
+  background-color: @ii_hover;
+}
+
+button.suggested-action {
+  background-color: @m3_primary;
+  color: @m3_on_primary;
+}
+
+entry,
+spinbutton {
+  border-radius: 12px;
+  background-color: @m3_surface_container;
+}
+
+searchbar > revealer > box entry,
+entry.search {
+  border-radius: 9999px;
+}
+
+/* ───── Surfaces ───── */
+
+popover > contents {
+  border-radius: 17px;
+  background-color: @m3_surface_container;
+  box-shadow: 0 6px 20px alpha(black, 0.35);
+}
+
+popover.menu modelbutton,
+popover > contents > list > row {
+  border-radius: 12px;
+}
+
+popover.menu modelbutton:hover {
+  background-color: @ii_hover;
+}
+
+.boxed-list,
+list.boxed-list {
+  border-radius: 17px;
+  background-color: @m3_surface_container;
+}
+
+toast {
+  border-radius: 12px;
+  background-color: @m3_inverse_surface;
+  color: @m3_inverse_on_surface;
+}
+
+tooltip.background {
+  border-radius: 8px;
+  background-color: @m3_inverse_surface;
+  color: @m3_inverse_on_surface;
+}
+
+scrollbar slider {
+  border-radius: 9999px;
+  min-width: 4px;
+  background-color: alpha(@window_fg_color, 0.3);
+}
+
+/* ───── Motion (ii's expressive curves) ───── */
+
+/* Page changes: M3 shared axis, a fade with a short slide. */
+@keyframes page-in-forward {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes page-in-backward {
+  from {
+    opacity: 0;
+    transform: translateX(-32px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page--entering-forward {
+  animation: page-in-forward 320ms cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+.page--entering-backward {
+  animation: page-in-backward 320ms cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+/* Content entrance: art fades and rises in as it loads, which staggers it
+ * naturally; track rows do the same once their data arrives. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.container--loaded .card {
+  animation: rise-in 380ms cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+.song:not(.song--skeleton) {
+  animation: rise-in 300ms cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+/* Track change: the title slides in, like ii's media widget. */
+@keyframes title-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.playback-info--changed {
+  animation: title-in 350ms cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+/* Micro-interactions: art lifts on hover, buttons give on press. */
+flowbox > flowboxchild .card {
+  transition: transform 250ms cubic-bezier(0.34, 0.8, 0.34, 1);
+}
+
+flowbox > flowboxchild:hover .card {
+  transform: scale(1.04);
+}
+
+button,
+.playback-info {
+  transition: transform 150ms cubic-bezier(0.34, 0.8, 0.34, 1),
+    background-color 150ms ease, color 150ms ease;
+}
+
+button:active,
+.playback-info:active {
+  transform: scale(0.94);
+}
+
+/* The play button keeps its own, bouncier morph (set above). */
+.playback-button {
+  transition: border-radius 350ms cubic-bezier(0.42, 1.67, 0.21, 0.9),
+    transform 150ms cubic-bezier(0.34, 0.8, 0.34, 1),
+    background-color 200ms ease, color 200ms ease;
+}
+
+/* ───── Sidebar: now-playing card, section chips, playlists ───── */
+
+.sidebar-top {
+  margin: 2px 10px 12px 10px;
+}
+
+/* Its background is the cover's colors, painted in now_playing_card/card.rs
+ * (CARD_RADIUS matches the radius here). */
+.now-playing-card {
+  /* No padding: the wave reaches the edges; the text gets the margin. */
+  padding: 0;
+  border-radius: 20px;
+  background-color: @m3_surface_container;
+  color: @window_fg_color;
+  box-shadow: none;
+}
+
+.now-playing-card:hover {
+  background-color: @m3_surface_container_high;
+}
+
+.now-playing-card wavevisualizer {
+  color: @window_fg_color;
+}
+
+.now-playing-card > overlay > stack {
+  margin: 12px;
+}
+
+.now-playing-card__art {
+  border-radius: 12px;
+  background-color: alpha(@window_fg_color, 0.1);
+  box-shadow: 0 4px 12px alpha(black, 0.35);
+}
+
+.now-playing-card__kind {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: alpha(@window_fg_color, 0.7);
+}
+
+.now-playing-card__title {
+  font-family: "Gabarito", "Rubik", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.now-playing-card__subtitle {
+  font-size: 12px;
+  color: alpha(@window_fg_color, 0.75);
+}
+
+.now-playing-card__idle {
+  min-height: 56px;
+  color: @m3_outline;
+}
+
+/* The library sections, as M3 chips. */
+.nav-chip {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background-color: @m3_surface_container;
+  color: @m3_on_surface_variant;
+  font-weight: 500;
+}
+
+.nav-chip:hover {
+  background-color: @m3_surface_container_high;
+}
+
+.nav-chip.nav-chip--active {
+  background-color: @m3_secondary_container;
+  color: @m3_on_secondary_container;
+}
+
+.nav-chip buttoncontent > box {
+  border-spacing: 8px;
+}
+
+.navigation-panel-row__cover {
+  border-radius: 10px;
+}
+
+/* Playlist rows hold a cover and two lines. */
+.shell-sidebar .navigation-sidebar > row {
+  min-height: 52px;
+  border-radius: 14px;
+}
+
+.shell-sidebar .navigation-sidebar > row > box {
+  border-spacing: 12px;
+}

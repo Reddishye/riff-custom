@@ -168,10 +168,6 @@ impl CardList {
         self.grid.upcast_ref()
     }
 
-    pub fn flowbox(&self) -> &gtk::FlowBox {
-        &self.flowbox
-    }
-
     pub fn bind<M: CardListModel + ProvidesApi + 'static>(
         &self,
         model: &Rc<M>,

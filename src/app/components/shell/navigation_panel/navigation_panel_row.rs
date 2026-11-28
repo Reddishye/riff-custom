@@ -8,6 +8,10 @@ impl NavigationPanelRow {
     pub fn new(item: NavigationPanelItem) -> Self {
         glib::Object::builder().property("item", item).build()
     }
+
+    pub fn set_cover(&self, texture: &gdk::Texture) {
+        self.imp().cover.set_paintable(Some(texture));
+    }
 }
 
 mod imp {
@@ -26,7 +30,13 @@ mod imp {
         pub now_playing_icon: TemplateChild<gtk::Overlay>,
 
         #[template_child]
+        pub cover: TemplateChild<gtk::Image>,
+
+        #[template_child]
         pub title: TemplateChild<gtk::Label>,
+
+        #[template_child]
+        pub subtitle: TemplateChild<gtk::Label>,
 
         #[property(get, set = Self::set_item)]
         pub item: RefCell<NavigationPanelItem>,
@@ -40,8 +50,13 @@ mod imp {
                 item.destination(),
                 Some(NavigationPanelDestination::NowPlaying)
             );
-            self.icon.set_visible(!now_playing);
+            let has_cover = !item.image().is_empty();
+            self.icon.set_visible(!now_playing && !has_cover);
+            self.cover.set_visible(has_cover);
             self.now_playing_icon.set_visible(now_playing);
+            let subtitle = item.subtitle();
+            self.subtitle.set_label(&subtitle);
+            self.subtitle.set_visible(!subtitle.is_empty());
             self.obj().set_tooltip_text(Some(item.title().as_str()));
             self.item.replace(item);
         }
@@ -65,7 +80,9 @@ mod imp {
             Self {
                 icon: Default::default(),
                 now_playing_icon: Default::default(),
+                cover: Default::default(),
                 title: Default::default(),
+                subtitle: Default::default(),
                 item: RefCell::new(glib::Object::new()),
             }
         }

@@ -1,6 +1,6 @@
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
-use gtk::{glib, CompositeTemplate};
+use gtk::{gdk, glib, graphene, gsk, CompositeTemplate};
 
 use crate::app::components::display_add_css_provider;
 use crate::app::components::utils::{decode_px, format_duration, Clock, Debouncer};
@@ -14,6 +14,15 @@ use std::sync::Arc;
 
 use super::playback_controls::PlaybackControlsWidget;
 use super::playback_info::PlaybackInfoWidget;
+use super::wavy_progress::WavyProgress;
+use crate::app::components::shell::art_backdrop::{append_palette_mesh, cover_palette};
+use std::cell::RefCell;
+
+/// Matches `.playback-bar` in theme/m3.css.
+const BAR_RADIUS: f32 = 23.0;
+/// Opacity of the panel color laid over the cover's colors.
+const BACKDROP_TINT: f32 = 0.35;
+const PALETTE_SIZE: usize = 5;
 use crate::app::components::DeviceSelectorWidget;
 
 const ARTWORK_SIZE: i32 = 56;
@@ -41,6 +50,9 @@ mod imp {
         pub seek_overlay: TemplateChild<gtk::Overlay>,
 
         #[template_child]
+        pub seek_wave: TemplateChild<WavyProgress>,
+
+        #[template_child]
         pub track_position: TemplateChild<gtk::Label>,
 
         #[template_child]
@@ -56,6 +68,9 @@ mod imp {
         pub device_selector: TemplateChild<DeviceSelectorWidget>,
 
         pub clock: Clock,
+
+        /// The cover's main colors, painted behind the bar.
+        pub palette: RefCell<Vec<gdk::RGBA>>,
     }
 
     #[glib::object_subclass]
@@ -79,34 +94,43 @@ mod imp {
             self.now_playing.set_info_visible(true);
             display_add_css_provider(resource!("/components/playback.css"));
 
-            let track_position = self.track_position.clone();
-            let track_duration = self.track_duration.clone();
-            let motion = gtk::EventControllerMotion::new();
-            motion.connect_enter(clone!(
-                #[weak]
-                track_position,
-                #[weak]
-                track_duration,
-                move |_, _, _| {
-                    track_position.set_visible(true);
-                    track_duration.set_visible(true);
-                }
-            ));
-            motion.connect_leave(clone!(
-                #[weak]
-                track_position,
-                #[weak]
-                track_duration,
-                move |_| {
-                    track_position.set_visible(false);
-                    track_duration.set_visible(false);
-                }
-            ));
-            self.seek_overlay.add_controller(motion);
+            // Times sit on both ends of the wavy progress, always shown.
+            self.track_position.set_visible(true);
+            self.track_duration.set_visible(true);
+
+            let wave = self.seek_wave.clone();
+            self.seek_bar.connect_value_changed(move |bar| {
+                let upper = bar.adjustment().upper();
+                wave.set_fraction(if upper > 0.0 { bar.value() / upper } else { 0.0 });
+            });
         }
     }
 
-    impl WidgetImpl for PlaybackWidget {}
+    impl WidgetImpl for PlaybackWidget {
+        // Like ii's media controls, colored by the cover: its main colors as
+        // a soft mesh behind the bar, tinted with the panel color.
+        fn snapshot(&self, snapshot: &gtk::Snapshot) {
+            let widget = self.obj();
+            let palette = self.palette.borrow();
+            if !palette.is_empty() {
+                // The snapshot origin is the content box: padding sits outside
+                // it, so the whole card is the border box, not width×height.
+                let bounds = widget.compute_bounds(&*widget).unwrap_or_else(|| {
+                    graphene::Rect::new(0.0, 0.0, widget.width() as f32, widget.height() as f32)
+                });
+                snapshot.push_rounded_clip(&gsk::RoundedRect::from_rect(bounds, BAR_RADIUS));
+                append_palette_mesh(snapshot, &bounds, &palette);
+                #[allow(deprecated)]
+                let tint = widget
+                    .style_context()
+                    .lookup_color("m3_surface_container_low")
+                    .unwrap_or(gdk::RGBA::BLACK);
+                snapshot.append_color(&tint.with_alpha(BACKDROP_TINT), &bounds);
+                snapshot.pop();
+            }
+            self.parent_snapshot(snapshot);
+        }
+    }
     impl BoxImpl for PlaybackWidget {}
 }
 
@@ -131,12 +155,16 @@ impl PlaybackWidget {
         let widget = self.imp();
         widget.now_playing.set_visible(false);
         widget.now_playing.reset_info();
+        widget.palette.replace(vec![]);
+        self.queue_draw();
         widget.now_playing_button.set_visible(false);
         self.set_song_duration(None);
     }
 
     fn set_artwork(&self, texture: &gdk::Texture) {
         let widget = self.imp();
+        widget.palette.replace(cover_palette(texture, PALETTE_SIZE));
+        self.queue_draw();
         widget.now_playing.set_artwork(texture);
     }
 
@@ -167,6 +195,7 @@ impl PlaybackWidget {
         } else {
             self.remove_css_class(class);
             widget.seek_bar.set_range(0.0, 0.0);
+            widget.seek_wave.set_fraction(0.0);
         }
     }
 
@@ -242,6 +271,7 @@ impl PlaybackWidget {
     pub fn set_playing(&self, is_playing: bool) {
         let widget = self.imp();
         widget.controls.set_playing(is_playing);
+        widget.seek_wave.set_playing(is_playing);
         if is_playing {
             self.resume_seek_position();
         } else {

@@ -4,6 +4,7 @@
     <file>window.ui</file>
     <file alias="dev_tools.ui">app/dev_tools/dev_tools.ui</file>
     <file>app.css</file>
+    <file alias="theme/m3.css">theme/m3.css</file>
     <!-- the spinning logo's layers (see spinning_logo.rs) -->
     <file compressed="true" preprocess="xml-stripblanks" alias="logo/ring-shadow.svg">../data/images/logo/ring-shadow.svg</file>
     <file compressed="true" preprocess="xml-stripblanks" alias="logo/ring-shadow-light.svg">../data/images/logo/ring-shadow-light.svg</file>
@@ -57,6 +58,7 @@
     <file alias="components/disc_header_row.ui">app/components/widgets/track_list/disc_header_row.ui</file>
     <!-- playback -->
     <file alias="components/playback.css">app/components/shell/playback/playback.css</file>
+    <file alias="components/lyrics.css">app/components/shell/lyrics/lyrics.css</file>
     <file alias="components/playback_controls.ui">app/components/shell/playback/playback_controls.ui</file>
     <file alias="components/playback_info.ui">app/components/shell/playback/playback_info.ui</file>
     <file alias="components/queue_bar.ui">app/components/shell/playback/queue_bar.ui</file>
@@ -85,6 +87,7 @@
   <gresource prefix="/dev/diegovsky/Riff/icons/scalable/actions/">
     <file compressed="true" preprocess="xml-stripblanks" alias="now-playing-symbolic.svg">../data/hicolor/symbolic/actions/now-playing-symbolic.svg</file>
     <file compressed="true" preprocess="xml-stripblanks" alias="queue-symbolic.svg">../data/hicolor/symbolic/actions/queue-symbolic.svg</file>
+    <file compressed="true" preprocess="xml-stripblanks" alias="lyrics-symbolic.svg">../data/hicolor/symbolic/actions/lyrics-symbolic.svg</file>
     <file compressed="true" preprocess="xml-stripblanks" alias="drawer-handle-symbolic.svg">../data/hicolor/symbolic/actions/drawer-handle-symbolic.svg</file>
     <file compressed="true" preprocess="xml-stripblanks" alias="playlist2-symbolic.svg">../data/hicolor/symbolic/actions/playlist2-symbolic.svg</file>
     <file compressed="true" preprocess="xml-stripblanks" alias="library-music-symbolic.svg">../data/hicolor/symbolic/actions/library-music-symbolic.svg</file>

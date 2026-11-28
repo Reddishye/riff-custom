@@ -1,0 +1,120 @@
+/* Spicy Lyrics-style lyrics view. Colors come from the theme (matugen
+ * palette when the dotfiles theme is active), so it follows the wallpaper. */
+
+/* The host covers the content area in the window color, so nothing behind
+ * shows through; the card floats in it like the shell's other panels. */
+.lyrics-view {
+  background-color: @window_bg_color;
+  color: @window_fg_color;
+}
+
+.lyrics-card {
+  margin: 8px;
+  border-radius: 23px;
+  background-color: @window_bg_color;
+}
+
+/* Rises from the playback bar (M3 emphasized decelerate), and sinks back. */
+@keyframes lyrics-card-open {
+  from {
+    opacity: 0;
+    transform: translateY(56px) scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes lyrics-card-close {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(40px) scale(0.96);
+  }
+}
+
+.lyrics-card--opening {
+  animation: lyrics-card-open 450ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
+}
+
+.lyrics-card--closing {
+  animation: lyrics-card-close 220ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
+}
+
+/* The `color` of the backdrop is the tint laid over the blurred art. */
+.lyrics-view lyricsbackground {
+  color: alpha(@window_bg_color, 0.55);
+}
+
+.lyrics-row {
+  margin: 24px 56px 0 56px;
+}
+
+.lyrics-toolbar {
+  margin: 16px;
+}
+
+.lyrics-art {
+  border-radius: 23px;
+  box-shadow: 0 16px 48px alpha(black, 0.45);
+}
+
+.lyrics-title {
+  margin-top: 18px;
+  font-family: "Gabarito", "Rubik", sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.lyrics-artist {
+  font-family: "Rubik", sans-serif;
+  font-size: 17px;
+  opacity: 0.75;
+}
+
+.lyrics-scroll,
+.lyrics-scroll > viewport,
+.lyrics-view .lyrics-status {
+  background: none;
+}
+
+.lyrics-lines {
+  margin-top: 140px;
+}
+
+.lyrics-view lyricsline {
+  margin: 14px 0;
+  font-family: "Gabarito", "Rubik", sans-serif;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.lyrics-view lyricsline.lyrics-line--interlude {
+  margin: 0;
+}
+
+.lyrics-lines--static lyricsline {
+  margin: 8px 0;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.lyrics-attribution {
+  margin-top: 56px;
+  margin-bottom: 360px;
+  font-family: "Rubik", sans-serif;
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+.lyrics-attribution link,
+.lyrics-attribution label > link {
+  color: @accent_color;
+}

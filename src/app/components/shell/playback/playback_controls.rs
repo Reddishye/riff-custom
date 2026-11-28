@@ -73,6 +73,12 @@ impl PlaybackControlsWidget {
         let tooltip_text = Some(translated_tooltip.as_str());
 
         let playback_control = self.imp();
+        // The button morphs between a circle and a rounded square (CSS).
+        if is_playing {
+            playback_control.play_pause.add_css_class("playback-button--playing");
+        } else {
+            playback_control.play_pause.remove_css_class("playback-button--playing");
+        }
         playback_control.play_pause.set_icon_name(playback_icon);
         playback_control.play_pause.set_tooltip_text(tooltip_text);
     }

@@ -90,6 +90,11 @@ Adw.ApplicationWindow window {
         trigger: "<Ctrl>F";
         action: "action(app.search)";
       }
+
+      Shortcut {
+        trigger: "<Ctrl>L";
+        action: "action(win.lyrics)";
+      }
     }
 
     ShortcutController arrow_shortcuts {
@@ -130,6 +135,9 @@ Adw.ApplicationWindow window {
     Adw.ToastOverlay toast_overlay {
       vexpand: true;
 
+      // Lyrics are laid over the content, keeping the playback bar.
+      // (Children below are not re-indented, to keep upstream merges easy.)
+      Overlay {
       // Bottom sheet
       Adw.BottomSheet bottom_sheet {
         reveal-bottom-bar: false;
@@ -163,6 +171,10 @@ Adw.ApplicationWindow window {
 
             // Navigation panel
             sidebar: Box navigation_panel {
+              styles [
+                "shell-sidebar",
+              ]
+
               Box {
                 orientation: vertical;
                 hexpand: true;
@@ -224,6 +236,11 @@ Adw.ApplicationWindow window {
               child: Box content_panel {
                 orientation: vertical;
 
+                styles [
+                  "shell-content",
+                ]
+                overflow: hidden;
+
                 $AppHeaderBar app_header {}
 
                 Stack content_stack {
@@ -238,6 +255,16 @@ Adw.ApplicationWindow window {
           // Utility panel
           sidebar: $UtilityPanelWidget utility_panel {};
         };
+      }
+
+      [overlay]
+      Revealer lyrics_revealer {
+        transition-type: crossfade;
+        transition-duration: 250;
+        reveal-child: false;
+
+        $LyricsView lyrics_view {}
+      }
       }
     }
 

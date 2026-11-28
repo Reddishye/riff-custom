@@ -8,15 +8,16 @@ use std::rc::Rc;
 use crate::app::components::utils::Debouncer;
 use crate::app::components::widgets::card_list::card_view_menu::CardViewMenu;
 use crate::app::components::{
-    display_add_css_provider, CardLayout, CardList, CardListModel, CardSize, CardWidget, Component,
+    display_add_css_provider, CardLayout, CardList, CardListModel, CardSize, Component,
     EventListener, ImageShape, PageHeader, SortOrder, TrackList, CLAMP_MAX_SIZE,
 };
-use crate::app::models::{CardModel, SearchType, Track};
+use crate::app::models::{CardModel, SearchType};
 use crate::app::state::{
     AppEvent, PageFields, PageLoaded, Route, SearchFields, ViewPreferencesChanged,
 };
 use crate::app::{Dispatcher, ListStore};
 
+use super::overview::SearchOverview;
 use super::{SearchResultsModel, SearchScopeCardsModel, SearchScopeTracksModel};
 
 const PAGE_ALL: &str = "all";
@@ -25,7 +26,8 @@ const PAGE_TRACKS: &str = "tracks";
 
 const SEARCH_DEBOUNCE_MS: u32 = 600;
 
-const SECTION_MAX_ROWS: u32 = 2;
+/// One row per section, like Spotify's shelves.
+const SECTION_MAX_ROWS: u32 = 1;
 const SECTION_BOTTOM_MARGIN: i32 = 32;
 const SECTION_SPACING: i32 = 16;
 
@@ -301,11 +303,12 @@ fn replace_store_contents(store: &ListStore<CardModel>, items: Vec<CardModel>) {
 pub struct SearchResults {
     widget: SearchResultsWidget,
     model: Rc<SearchResultsModel>,
-    track_section: Rc<SearchSectionModel>,
+    overview: SearchOverview,
+    chips: Vec<(gtk::ToggleButton, Option<SearchType>)>,
+    chips_updating: Rc<Cell<bool>>,
     artist_section: Rc<SearchSectionModel>,
     album_section: Rc<SearchSectionModel>,
     playlist_section: Rc<SearchSectionModel>,
-    track_card_list: Rc<CardList>,
     artist_card_list: Rc<CardList>,
     album_card_list: Rc<CardList>,
     playlist_card_list: Rc<CardList>,
@@ -341,12 +344,6 @@ impl SearchResults {
 
         let section_api_service = model.app_model().api();
 
-        let track_section = Rc::new(SearchSectionModel {
-            store: ListStore::new(),
-            shape: ImageShape::Square,
-            on_activated: Box::new(|_| {}),
-            api_service: section_api_service.clone(),
-        });
         let artist_section = Rc::new(SearchSectionModel {
             store: ListStore::new(),
             shape: ImageShape::Round,
@@ -378,41 +375,10 @@ impl SearchResults {
             api_service: section_api_service.clone(),
         });
 
-        let track_card_list = build_section(
-            &all_box,
-            &gettextrs::gettext("Tracks"),
-            SearchType::Track,
-            &track_section,
-            &model,
-            layout.get(),
-            size.get(),
-        );
-
-        let track_section_clone = Rc::clone(&track_section);
-        let model_weak = Rc::downgrade(&model);
-        track_card_list
-            .flowbox()
-            .connect_child_activated(move |_, child| {
-                let Some(card_widget) = child.child().and_then(|w| w.downcast::<CardWidget>().ok())
-                else {
-                    return;
-                };
-                let id = card_widget.card_id();
-                if id.is_empty() {
-                    return;
-                }
-                let Some(m) = model_weak.upgrade() else {
-                    return;
-                };
-                if let Some(card_model) = track_section_clone.store.iter().find(|c| c.id() == id) {
-                    if let Some(song) = card_model
-                        .data()
-                        .and_then(|d| d.downcast_ref::<Track>().cloned())
-                    {
-                        m.open_track(song);
-                    }
-                }
-            });
+        // Top result + songs, then one shelf each of artists, albums and
+        // playlists.
+        let overview = SearchOverview::new(Rc::clone(&model));
+        all_box.append(overview.widget());
 
         let artist_card_list = build_section(
             &all_box,
@@ -494,7 +460,7 @@ impl SearchResults {
             current_sort,
             &[],
             |_, _| {},
-            Rc::clone(&track_card_list),
+            Rc::clone(&artist_card_list),
             dispatcher.clone(),
         );
         header.add_end(view_menu.widget());
@@ -527,14 +493,60 @@ impl SearchResults {
 
         widget.set_active_filter(model.get_filter());
 
+        // Filter chips replace the filter popover, pinned above the results.
+        widget.imp().filter_button.set_visible(false);
+        let chips_box = gtk::Box::builder()
+            .orientation(gtk::Orientation::Horizontal)
+            .spacing(8)
+            .css_classes(["search-chips"])
+            .build();
+        let chips_updating = Rc::new(Cell::new(false));
+        let mut chips: Vec<(gtk::ToggleButton, Option<SearchType>)> = vec![];
+        for (label, filter) in [
+            (gettextrs::gettext("All"), None),
+            (gettextrs::gettext("Songs"), Some(SearchType::Track)),
+            (gettextrs::gettext("Artists"), Some(SearchType::Artist)),
+            (gettextrs::gettext("Albums"), Some(SearchType::Album)),
+            (gettextrs::gettext("Playlists"), Some(SearchType::Playlist)),
+        ] {
+            let chip = gtk::ToggleButton::builder()
+                .label(&label)
+                .css_classes(["search-chip"])
+                .focus_on_click(false)
+                .build();
+            if let Some((first, _)) = chips.first() {
+                chip.set_group(Some(first));
+            }
+            chip.set_active(model.get_filter() == filter);
+            let updating = Rc::clone(&chips_updating);
+            chip.connect_toggled(clone!(
+                #[weak]
+                model,
+                move |chip| {
+                    if chip.is_active() && !updating.get() {
+                        model.set_filter(filter);
+                    }
+                }
+            ));
+            chips_box.append(&chip);
+            chips.push((chip, filter));
+        }
+        let search_results = widget.imp().search_results.get();
+        search_results
+            .bind_property("visible", &chips_box, "visible")
+            .sync_create()
+            .build();
+        widget.prepend(&chips_box);
+
         Self {
             widget,
             model,
-            track_section,
+            overview,
+            chips,
+            chips_updating,
             artist_section,
             album_section,
             playlist_section,
-            track_card_list,
             artist_card_list,
             album_card_list,
             playlist_card_list,
@@ -555,14 +567,6 @@ impl SearchResults {
             return;
         };
 
-        let tracks: Vec<CardModel> = results
-            .tracks
-            .items
-            .iter()
-            .map(|track| CardModel::from(track).with_data(track.clone()))
-            .collect();
-        replace_store_contents(&self.track_section.store, tracks);
-
         let artists: Vec<CardModel> = results.artists.items.iter().map(CardModel::from).collect();
         replace_store_contents(&self.artist_section.store, artists);
 
@@ -576,15 +580,17 @@ impl SearchResults {
             .map(CardModel::from)
             .collect();
         replace_store_contents(&self.playlist_section.store, playlists);
+        drop(results);
+        self.overview
+            .update(&self.model.get_query().unwrap_or_default());
     }
 
     /// Clear the combined-view sections and show skeleton placeholders.
     fn show_all_placeholders(&self) {
-        replace_store_contents(&self.track_section.store, Vec::new());
+        self.overview.clear();
         replace_store_contents(&self.artist_section.store, Vec::new());
         replace_store_contents(&self.album_section.store, Vec::new());
         replace_store_contents(&self.playlist_section.store, Vec::new());
-        self.track_card_list.show_placeholders();
         self.artist_card_list.show_placeholders();
         self.album_card_list.show_placeholders();
         self.playlist_card_list.show_placeholders();
@@ -612,6 +618,11 @@ impl SearchResults {
     fn on_filter_changed(&self) {
         let filter = self.model.get_filter();
         self.widget.set_active_filter(filter);
+        self.chips_updating.set(true);
+        for (chip, chip_filter) in &self.chips {
+            chip.set_active(*chip_filter == filter);
+        }
+        self.chips_updating.set(false);
 
         self.view_menu
             .widget()
@@ -700,7 +711,6 @@ impl EventListener for SearchResults {
             let l = self.layout.get();
             let s = self.size.get();
             for cl in [
-                &self.track_card_list,
                 &self.artist_card_list,
                 &self.album_card_list,
                 &self.playlist_card_list,

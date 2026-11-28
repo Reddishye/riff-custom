@@ -20,6 +20,7 @@ mod app;
 mod config;
 mod inhibitor;
 mod settings;
+mod theme;
 
 use crate::app::components::expose_custom_widgets;
 use crate::app::dispatch::DispatchLoop;
@@ -145,6 +146,8 @@ fn setup_gtk(settings: &settings::RiffSettings) {
         &provider,
         gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
     );
+
+    theme::install(&gdk::Display::default().unwrap());
 }
 
 fn setup_arrow_shortcuts(

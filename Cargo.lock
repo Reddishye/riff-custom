@@ -3360,6 +3360,7 @@ dependencies = [
  "riff-core",
  "riff-mpris",
  "riff-playback",
+ "serde_json",
  "tokio",
  "url",
 ]

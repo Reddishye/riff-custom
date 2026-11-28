@@ -172,6 +172,7 @@ impl App {
             App::make_window(&self.settings, builder, Rc::clone(model)),
             App::make_selection_toolbar(builder, Rc::clone(model), dispatcher.clone()),
             App::make_playback(builder, Rc::clone(model), dispatcher.clone()),
+            App::make_lyrics(builder, Rc::clone(model), dispatcher.clone()),
             App::make_device_selector(builder, Rc::clone(model), dispatcher.clone()),
             App::make_panel_manager(
                 builder,
@@ -296,6 +297,20 @@ impl App {
             model,
             builder.object("playback").unwrap(),
             builder.object("queue_bar").unwrap(),
+        ))
+    }
+
+    fn make_lyrics(
+        builder: &gtk::Builder,
+        app_model: Rc<AppModel>,
+        dispatcher: Dispatcher,
+    ) -> Box<impl EventListener> {
+        Box::new(LyricsComponent::new(
+            app_model,
+            dispatcher,
+            builder.object("window").unwrap(),
+            builder.object("lyrics_revealer").unwrap(),
+            builder.object("lyrics_view").unwrap(),
         ))
     }
 

@@ -7,12 +7,14 @@
 #[macro_use]
 extern crate log;
 
+mod api_key_store;
 mod credentials;
 mod oauth2;
 mod player_key;
 mod session_tokens;
 mod token_store;
 
+pub use api_key_store::SpicyLyricsKeyStore;
 pub use credentials::Credentials;
 pub use oauth2::{
     AuthcodeChallenge, LoginCredentials, OAuthError, RiffOauthClient, SESSION_CLIENT_ID,

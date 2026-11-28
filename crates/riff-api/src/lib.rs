@@ -1,6 +1,7 @@
 #[macro_use]
 extern crate log;
 
+pub mod lyrics;
 pub mod models;
 pub mod remote;
 

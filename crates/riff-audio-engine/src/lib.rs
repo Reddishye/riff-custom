@@ -2,6 +2,7 @@
 extern crate log;
 
 mod buffer;
+pub mod analyzer;
 mod capture_sink;
 mod effects;
 mod effects_node;

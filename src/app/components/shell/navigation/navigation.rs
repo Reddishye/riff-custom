@@ -168,13 +168,22 @@ impl Navigation {
         self.save_scroll(transition);
         self.cancel_restore();
 
-        let transition_type = match transition.direction {
-            _ if transition.from.same_screen(&transition.to) => gtk::StackTransitionType::None,
-            Direction::Forward => gtk::StackTransitionType::SlideLeft,
-            Direction::Backward => gtk::StackTransitionType::SlideRight,
+        // M3 shared axis: the new page fades in with a short slide (a CSS
+        // animation, see theme/m3.css) instead of the stack's full slide.
+        let entering_class = match transition.direction {
+            _ if transition.from.same_screen(&transition.to) => None,
+            Direction::Forward => Some("page--entering-forward"),
+            Direction::Backward => Some("page--entering-backward"),
         };
-        self.content_stack.set_transition_type(transition_type);
+        self.content_stack
+            .set_transition_type(gtk::StackTransitionType::None);
         self.show_screen(&transition.to);
+        if let (Some(class), Some(page)) = (entering_class, self.content_stack.visible_child()) {
+            page.add_css_class(class);
+            glib::timeout_add_local_once(std::time::Duration::from_millis(450), move || {
+                page.remove_css_class(class);
+            });
+        }
         self.show_content();
 
         for route in &transition.evicted {

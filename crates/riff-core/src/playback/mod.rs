@@ -149,6 +149,12 @@ impl PlaybackState {
             .map(SongsSource::from_remote)
     }
 
+    /// The name of the album, playlist or artist being played, once known.
+    pub fn current_context_name(&self) -> Option<String> {
+        self.current_source()
+            .and_then(|source| self.context_names.get(&source).cloned())
+    }
+
     pub fn current_key(&self) -> Option<EntryKey> {
         self.playing()?.track_id.as_ref().map(|_| EntryKey::Current)
     }
@@ -891,6 +897,7 @@ mod tests {
                 .collect()
         };
         assert_eq!(sections(&state)[2], QueueSection::Context(None));
+        assert_eq!(state.current_context_name(), None);
 
         let events = state.update(PlaybackAction::SetContextName(
             SongsSource::Album("a".into()),
@@ -905,6 +912,7 @@ mod tests {
                 QueueSection::Context(Some("An Album".into())),
             ]
         );
+        assert_eq!(state.current_context_name().as_deref(), Some("An Album"));
     }
 
     #[test]

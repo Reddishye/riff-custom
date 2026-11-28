@@ -2,6 +2,8 @@
 mod search;
 pub use search::*;
 
+mod overview;
+
 mod search_model;
 pub use search_model::*;
 

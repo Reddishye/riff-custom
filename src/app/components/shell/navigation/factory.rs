@@ -2,6 +2,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use crate::app::components::navigation_panel::{NavigationPanel, NavigationPanelModel};
+use crate::app::components::shell::now_playing_card::NowPlayingCardComponent;
 use crate::app::components::*;
 use crate::app::{AppModel, Dispatcher};
 use crate::settings::StateTracker;
@@ -57,7 +58,9 @@ impl ScreenFactory {
 
     pub fn make_navigation_panel(&self, listbox: gtk::ListBox) -> impl ListenerComponent {
         let model = NavigationPanelModel::new(Rc::clone(&self.app_model), self.dispatcher.clone());
-        NavigationPanel::new(listbox, Rc::new(model))
+        let now_playing =
+            NowPlayingCardComponent::new(Rc::clone(&self.app_model), self.dispatcher.clone());
+        NavigationPanel::new(listbox, Rc::new(model), now_playing)
     }
 
     pub fn make_saved_playlists(&self) -> impl ListenerComponent {

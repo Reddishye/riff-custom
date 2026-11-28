@@ -95,6 +95,8 @@ settings! {
     FeaturePinnedObjects = "feature-pinned-objects",
 
     QueueSidePanel = "queue-side-panel",
+    LyricaMode = "lyrica-mode",
+    LyricaUrl = "lyrica-url",
     CardLayout = "card-layout",
     CardSize = "card-size",
     SortAlbums = "sort-albums",

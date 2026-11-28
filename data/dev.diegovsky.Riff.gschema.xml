@@ -214,6 +214,21 @@
       <default>'librespot'</default>
       <summary>What plays on this computer, picked when logging in</summary>
     </key>
+    <key name="lyrica-mode" type="s">
+      <choices>
+        <choice value="public"/>
+        <choice value="custom"/>
+        <choice value="local"/>
+        <choice value="off"/>
+      </choices>
+      <default>'public'</default>
+      <summary>Which Lyrica instance to ask for lyrics</summary>
+      <description>public: the project's instance; custom: lyrica-url; local: a container Riff starts; off: skip Lyrica</description>
+    </key>
+    <key name="lyrica-url" type="s">
+      <default>''</default>
+      <summary>Base URL of a custom Lyrica instance</summary>
+    </key>
     <key name="queue-side-panel" type="b">
       <default>false</default>
       <summary>Show the queue in the utility panel at the window's end, instead of the bottom sheet</summary>

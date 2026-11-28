@@ -62,7 +62,7 @@ impl SearchResultsModel {
         self.app_model.get_state().browser.search_filter()
     }
 
-    fn get_query(&self) -> Option<String> {
+    pub fn get_query(&self) -> Option<String> {
         let query = self
             .app_model
             .get_state()

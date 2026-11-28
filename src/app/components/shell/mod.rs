@@ -4,6 +4,13 @@ pub use navigation::*;
 pub mod playback;
 pub use playback::*;
 
+pub mod art_backdrop;
+
+pub mod lyrics;
+
+pub mod now_playing_card;
+pub use lyrics::LyricsComponent;
+
 #[allow(dead_code)]
 pub mod device_selector;
 pub use device_selector::*;

@@ -24,3 +24,97 @@
   outline-style: none;
   outline-color: transparent;
 }
+
+/* Mixed, Spotify-like results in the dotfiles look (theme/m3.css colors). */
+
+.search-bar-container,
+.search-bar-container:focus-within,
+.search-bar-container > entry {
+  border-radius: 9999px;
+}
+
+.search-chips {
+  margin: 4px 18px 8px 18px;
+}
+
+.search-chip {
+  min-height: 32px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  background-color: @m3_surface_container_high;
+  color: @m3_on_surface_variant;
+  font-weight: 500;
+}
+
+.search-chip:hover {
+  background-color: mix(@m3_surface_container_high, @window_fg_color, 0.08);
+}
+
+.search-chip:checked {
+  background-color: @m3_secondary_container;
+  color: @m3_on_secondary_container;
+}
+
+.search-overview {
+  margin-bottom: 24px;
+}
+
+.search-section-title {
+  font-size: 20px;
+}
+
+.search-top-result {
+  padding: 20px;
+  border-radius: 23px;
+  background-color: @m3_surface_container;
+  transition: background-color 200ms ease, transform 200ms cubic-bezier(0.34, 0.8, 0.34, 1);
+}
+
+.search-top-result:hover {
+  background-color: @m3_surface_container_high;
+}
+
+.search-top-title {
+  font-size: 30px;
+}
+
+.search-kind-chip {
+  padding: 2px 10px;
+  border-radius: 9999px;
+  background-color: @m3_secondary_container;
+  color: @m3_on_secondary_container;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.search-art {
+  border-radius: 12px;
+}
+
+.search-top-result .search-art {
+  border-radius: 17px;
+  box-shadow: 0 8px 24px alpha(black, 0.35);
+}
+
+.search-art--round {
+  border-radius: 9999px;
+  box-shadow: 0 8px 24px alpha(black, 0.35);
+}
+
+.search-songs {
+  background: none;
+}
+
+.search-songs > row.search-song {
+  padding: 6px 10px;
+  border-radius: 12px;
+  transition: background-color 150ms ease;
+}
+
+.search-songs > row.search-song:hover {
+  background-color: alpha(@window_fg_color, 0.08);
+}
+
+.search-song-title {
+  font-weight: 500;
+}

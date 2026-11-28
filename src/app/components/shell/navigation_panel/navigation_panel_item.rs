@@ -123,6 +123,13 @@ impl NavigationPanelItem {
             .build()
     }
 
+    /// Adds a cover and a line under the title (playlists).
+    pub fn with_details(self, image: Option<&str>, subtitle: Option<&str>) -> Self {
+        self.set_image(image.unwrap_or_default());
+        self.set_subtitle(subtitle.unwrap_or_default());
+        self
+    }
+
     pub fn playlists_section() -> Self {
         glib::Object::builder()
             .property("id", SAVED_PLAYLISTS_SECTION)
@@ -196,6 +203,12 @@ mod imp {
         pub title: RefCell<String>,
         #[property(get, set)]
         pub navigatable: Cell<bool>,
+        /// Cover URL, for playlists; empty for none.
+        #[property(get, set)]
+        pub image: RefCell<String>,
+        /// Shown under the title, e.g. a playlist's owner.
+        #[property(get, set)]
+        pub subtitle: RefCell<String>,
     }
 
     #[glib::object_subclass]

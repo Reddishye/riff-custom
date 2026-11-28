@@ -9,6 +9,10 @@ use librespot_playback::audio_backend::{Sink, SinkResult};
 use librespot_playback::convert::Converter;
 use librespot_playback::decoder::AudioPacket;
 
+use std::time::Instant;
+
+use super::analyzer::Analyzer;
+use super::buffer::DEFAULT_SAMPLE_RATE;
 use super::{AudioBuffer, ProcessorChain};
 
 /// A [`Sink`] that runs decoded audio through the audio engine pipeline
@@ -20,12 +24,18 @@ use super::{AudioBuffer, ProcessorChain};
 pub struct CaptureSink {
     inner: Box<dyn Sink>,
     chain: ProcessorChain,
+    /// Measures the processed audio for visualizers.
+    analyzer: Analyzer,
 }
 
 impl CaptureSink {
     /// Wrap a backend sink with the given processor chain.
     pub fn wrap(inner: Box<dyn Sink>, chain: ProcessorChain) -> Box<dyn Sink> {
-        Box::new(Self { inner, chain })
+        Box::new(Self {
+            inner,
+            chain,
+            analyzer: Analyzer::new(DEFAULT_SAMPLE_RATE),
+        })
     }
 }
 
@@ -36,10 +46,12 @@ impl Sink for CaptureSink {
             self.chain.summary(),
             self.chain.is_active()
         );
+        self.analyzer.reset();
         self.inner.start()
     }
 
     fn stop(&mut self) -> SinkResult<()> {
+        self.analyzer.reset();
         self.inner.stop()
     }
 
@@ -51,6 +63,7 @@ impl Sink for CaptureSink {
                 // is active and always reflects the latest live settings.
                 let mut buffer = AudioBuffer::stereo_44100(samples);
                 self.chain.process(&mut buffer);
+                self.analyzer.feed(&buffer, Instant::now());
                 self.inner
                     .write(AudioPacket::Samples(buffer.samples), converter)
             }

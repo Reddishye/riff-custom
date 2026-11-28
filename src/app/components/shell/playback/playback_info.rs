@@ -60,9 +60,16 @@ impl PlaybackInfoWidget {
 
     pub fn set_title_and_artist(&self, title: &str, artist: &str) {
         let widget = self.imp();
+        let changed = widget.song_title.text() != title;
         widget.song_title.set_text(title);
         widget.song_artist.set_text(artist);
         widget.song_info_box.set_visible(true);
+        if changed {
+            // Replays the track-change animation (theme/m3.css).
+            let info = widget.song_info_box.clone();
+            info.remove_css_class("playback-info--changed");
+            glib::idle_add_local_once(move || info.add_css_class("playback-info--changed"));
+        }
     }
 
     pub fn reset_info(&self) {

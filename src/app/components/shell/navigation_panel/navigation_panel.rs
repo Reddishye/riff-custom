@@ -9,12 +9,16 @@ use super::{
     NavigationPanelDestination, NavigationPanelItem, NavigationPanelModel, LIBRARY_SECTION,
     PINNED_SECTION, SAVED_PLAYLISTS_SECTION,
 };
+use crate::app::components::shell::now_playing_card::NowPlayingCardComponent;
 use crate::app::components::PlaylistDialog;
 use crate::app::state::{HomePage, LibraryFields, PlaybackFields, Route, Transition};
 use crate::app::{AppEvent, Component, EventListener};
 
 pub struct NavigationPanel {
     listbox: gtk::ListBox,
+    now_playing: NowPlayingCardComponent,
+    /// The library sections as chips, with the page each opens.
+    chips: Vec<(gtk::Button, HomePage)>,
     list_store: gio::ListStore,
     model: Rc<NavigationPanelModel>,
     _context_menu: gtk::PopoverMenu,
@@ -22,31 +26,28 @@ pub struct NavigationPanel {
 }
 
 impl NavigationPanel {
-    pub fn new(listbox: gtk::ListBox, model: Rc<NavigationPanelModel>) -> Self {
+    pub fn new(
+        listbox: gtk::ListBox,
+        model: Rc<NavigationPanelModel>,
+        now_playing: NowPlayingCardComponent,
+    ) -> Self {
+        // Now Playing and the library sections live above the list (the
+        // card and chips); the list holds pins and playlists.
         let list_store = gio::ListStore::new::<NavigationPanelItem>();
-
-        list_store.append(&NavigationPanelItem::from_destination(
-            NavigationPanelDestination::NowPlaying,
-        ));
-        list_store.append(&NavigationPanelItem::from_destination(
-            NavigationPanelDestination::SavedArtists,
-        ));
-        list_store.append(&NavigationPanelItem::from_destination(
-            NavigationPanelDestination::Library,
-        ));
-        list_store.append(&NavigationPanelItem::from_destination(
-            NavigationPanelDestination::SavedPlaylists,
-        ));
-        list_store.append(&NavigationPanelItem::from_destination(
-            NavigationPanelDestination::SavedTracks,
-        ));
         list_store.append(&NavigationPanelItem::playlists_section());
 
         let weak_model = Rc::downgrade(&model);
         listbox.bind_model(Some(&list_store), move |obj| {
             let item = obj.downcast_ref::<NavigationPanelItem>().unwrap();
             if item.navigatable() {
-                Self::make_navigatable(item)
+                let row = Self::make_navigatable(item);
+                let cover = item.image();
+                if let (false, Some(model)) = (cover.is_empty(), weak_model.upgrade()) {
+                    if let Some(row) = row.downcast_ref::<NavigationPanelRow>() {
+                        model.load_cover(cover, row);
+                    }
+                }
+                row
             } else {
                 match item.id().as_str() {
                     SAVED_PLAYLISTS_SECTION => {
@@ -83,6 +84,26 @@ impl NavigationPanel {
             .and_downcast::<gtk::Box>()
             .unwrap();
         context_menu.set_parent(&navigation_panel_box);
+
+        let chips = Self::build_chips(&model);
+        let top = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(10)
+            .css_classes(["sidebar-top"])
+            .build();
+        top.append(now_playing.widget());
+        let grid = gtk::Grid::builder()
+            .row_spacing(6)
+            .column_spacing(6)
+            .column_homogeneous(true)
+            .build();
+        for (i, (chip, _)) in chips.iter().enumerate() {
+            grid.attach(chip, (i % 2) as i32, (i / 2) as i32, 1, 1);
+        }
+        top.append(&grid);
+        // Below the header bar, above the scrolling list.
+        let header = navigation_panel_box.first_child();
+        navigation_panel_box.insert_child_after(&top, header.as_ref());
         context_menu.set_has_arrow(false);
 
         let context_row: Rc<RefCell<Option<NavigationPanelRow>>> = Default::default();
@@ -168,6 +189,8 @@ impl NavigationPanel {
 
         let panel = Self {
             listbox,
+            now_playing,
+            chips,
             list_store,
             model,
             _context_menu: context_menu,
@@ -175,6 +198,44 @@ impl NavigationPanel {
         };
         panel.update_playing();
         panel
+    }
+
+    fn build_chips(model: &Rc<NavigationPanelModel>) -> Vec<(gtk::Button, HomePage)> {
+        [
+            NavigationPanelDestination::SavedArtists,
+            NavigationPanelDestination::Library,
+            NavigationPanelDestination::SavedPlaylists,
+            NavigationPanelDestination::SavedTracks,
+        ]
+        .iter()
+        .filter_map(|destination| {
+            let page = destination.home_page()?;
+            let content = libadwaita::ButtonContent::builder()
+                .icon_name(destination.icon())
+                .label(destination.title())
+                .halign(gtk::Align::Start)
+                .build();
+            let chip = gtk::Button::builder()
+                .child(&content)
+                .tooltip_text(destination.title())
+                .css_classes(["nav-chip"])
+                .build();
+            chip.connect_clicked(clone!(
+                #[weak]
+                model,
+                move |chip| {
+                    let split = chip
+                        .ancestor(libadwaita::OverlaySplitView::static_type())
+                        .and_downcast::<libadwaita::OverlaySplitView>();
+                    if let Some(split) = split.filter(|s| s.is_collapsed()) {
+                        split.set_show_sidebar(false);
+                    }
+                    model.navigate(NavigationPanelDestination::from_home_page(page));
+                }
+            ));
+            Some((chip, page))
+        })
+        .collect()
     }
 
     fn make_navigatable(item: &NavigationPanelItem) -> gtk::Widget {
@@ -243,6 +304,13 @@ impl NavigationPanel {
     }
 
     fn select_home_page(&self, page: HomePage) {
+        for (chip, chip_page) in &self.chips {
+            if *chip_page == page {
+                chip.add_css_class("nav-chip--active");
+            } else {
+                chip.remove_css_class("nav-chip--active");
+            }
+        }
         let index = (0..self.list_store.n_items()).find(|&i| {
             self.list_store
                 .item(i)
@@ -271,6 +339,7 @@ impl Component for NavigationPanel {
 
 impl EventListener for NavigationPanel {
     fn on_event(&mut self, event: &AppEvent) {
+        self.now_playing.on_event(event);
         if event.library_changed(LibraryFields::PLAYLISTS | LibraryFields::PINS) {
             self.update_playlists_in_navigation_panel();
         }

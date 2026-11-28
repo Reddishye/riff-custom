@@ -48,6 +48,11 @@ fn emit_if(any: bool, changed: LibraryFields) -> Vec<Event> {
     }
 }
 
+/// Saved playlists third-party clients cannot play, kept out of the library:
+/// Spotify's DJ is generated live by Spotify's own apps and reaches the API
+/// with no tracks.
+const UNPLAYABLE_PLAYLISTS: &[&str] = &["37i9dQZF1EYkqdzj48dyYq"];
+
 impl Library {
     pub fn apply(&mut self, action: &LibraryAction) -> Vec<Event> {
         match action {
@@ -161,7 +166,8 @@ impl Library {
             .filter(move |p| is_owned_by(p, user))
     }
 
-    fn set_playlists(&mut self, playlists: Vec<Playlist>) -> Vec<Event> {
+    fn set_playlists(&mut self, mut playlists: Vec<Playlist>) -> Vec<Event> {
+        playlists.retain(|p| !UNPLAYABLE_PLAYLISTS.contains(&p.rri.id.as_str()));
         let same = self.playlists.as_ref().is_some_and(|current| {
             current.len() == playlists.len()
                 && current.iter().zip(&playlists).all(|(a, b)| same_card(a, b))
@@ -254,6 +260,16 @@ mod tests {
             .iter()
             .map(|p| p.rri.id.as_str())
             .collect()
+    }
+
+    #[test]
+    fn spotify_dj_is_left_out() {
+        let mut library = Library::default();
+        library.apply(&LibraryAction::PlaylistsLoaded(vec![
+            owned("a", "me"),
+            owned("37i9dQZF1EYkqdzj48dyYq", "spotify"),
+        ]));
+        assert_eq!(ids(&library), ["a"]);
     }
 
     #[test]

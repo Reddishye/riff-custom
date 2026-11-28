@@ -10,6 +10,7 @@ use crate::app::components::{
     dispatch_api_call, dispatch_api_call_many, dispatch_api_read, dispatch_api_read_many,
     queue_source_tracks, upload_playlist_cover, PlaylistForm, Saved,
 };
+use super::navigation_panel_row::NavigationPanelRow;
 use crate::app::models::{Playlist, PlaylistSummary};
 use crate::app::state::PinKind;
 use crate::app::state::{playback_actions, PlayContext, Route};
@@ -17,6 +18,9 @@ use crate::app::state::{ItemId, LibraryAction, NavigationAction, Pin};
 use crate::app::{AppAction, AppModel, Dispatcher, SongsSource};
 use riff_config::feature_flag::{is_enabled, FeatureFlag};
 use riff_core::library;
+
+/// Sidebar playlist covers, in pixels.
+const COVER_SIZE: i32 = 40;
 
 pub struct NavigationPanelModel {
     app_model: Rc<AppModel>,
@@ -315,6 +319,22 @@ impl NavigationPanelModel {
     }
 
     fn to_item(playlist: &Playlist) -> NavigationPanelItem {
-        NavigationPanelItem::from_destination(Self::map_to_destination(playlist))
+        NavigationPanelItem::from_destination(Self::map_to_destination(playlist)).with_details(
+            playlist.art.best_for_width(COVER_SIZE as u32),
+            playlist.owner.as_ref().map(|o| o.display_name.as_str()),
+        )
+    }
+
+    /// Loads a sidebar cover into `row`.
+    pub(super) fn load_cover(&self, url: String, row: &NavigationPanelRow) {
+        let api = self.app_model.api();
+        let row = row.downgrade();
+        glib::spawn_future_local(async move {
+            let size = COVER_SIZE * 2; // crisp on HiDPI
+            let texture = api.load_image(&url, size, size, riff_core::load::visible()).await;
+            if let (Some(row), Some(texture)) = (row.upgrade(), texture) {
+                row.set_cover(&texture);
+            }
+        });
     }
 }

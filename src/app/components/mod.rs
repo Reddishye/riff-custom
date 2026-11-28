@@ -48,6 +48,7 @@ pub use clipboard_link::{copy_link_to_clipboard, is_app_copied_link};
 
 pub fn expose_custom_widgets() {
     shell::playback::expose_widgets();
+    shell::lyrics::expose_widgets();
     widgets::selection::expose_widgets();
     widgets::drawer::expose_widgets();
     shell::headerbar::expose_widgets();

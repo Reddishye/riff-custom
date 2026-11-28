@@ -8,6 +8,19 @@ template $NavigationPanelRow : ListBoxRow {
     Image icon {
     }
 
+    // Playlists show their cover instead of the icon
+    // An Image, not a Picture: a fixed size whatever the texture's
+    Image cover {
+      visible: false;
+      pixel-size: 40;
+      overflow: hidden;
+      valign: center;
+
+      styles [
+        "navigation-panel-row__cover",
+      ]
+    }
+
     // The Now Playing row's icon (see app.css)
     Overlay now_playing_icon {
       visible: false;
@@ -29,10 +42,27 @@ template $NavigationPanelRow : ListBoxRow {
       }
     }
 
-    Label title {
+    Box {
+      orientation: vertical;
+      valign: center;
       hexpand: true;
-      ellipsize: end;
-      xalign: 0;
+
+      Label title {
+        hexpand: true;
+        ellipsize: end;
+        xalign: 0;
+      }
+
+      Label subtitle {
+        visible: false;
+        ellipsize: end;
+        xalign: 0;
+
+        styles [
+          "caption",
+          "dim-label",
+        ]
+      }
     }
   }
 }
