@@ -13,7 +13,7 @@ use crate::app::components::{
 use super::navigation_panel_row::NavigationPanelRow;
 use crate::app::models::{Playlist, PlaylistSummary};
 use crate::app::state::PinKind;
-use crate::app::state::{playback_actions, PlayContext, Route};
+use crate::app::state::{playback_actions, HomePage, PlayContext, Route};
 use crate::app::state::{ItemId, LibraryAction, NavigationAction, Pin};
 use crate::app::{AppAction, AppModel, Dispatcher, SongsSource};
 use riff_config::feature_flag::{is_enabled, FeatureFlag};
@@ -32,6 +32,14 @@ impl NavigationPanelModel {
         Self {
             app_model,
             dispatcher,
+        }
+    }
+
+    /// The library section shown, if the current page is one.
+    pub fn current_home_page(&self) -> Option<HomePage> {
+        match self.app_model.get_state().browser.current_screen() {
+            Route::Home(page) => Some(*page),
+            _ => None,
         }
     }
 

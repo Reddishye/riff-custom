@@ -220,7 +220,9 @@ impl NowPlayingCard {
         let imp = self.imp();
         imp.has_context.set(context.is_some());
         if let Some((kind, title)) = context {
-            imp.context.set(kind, title, "");
+            // The subtitle (the current song) is kept: set_song owns it.
+            imp.context.kind.set_label(kind);
+            imp.context.title.set_label(title);
         }
         let showing_song = imp.back_to_context.borrow().is_some();
         if !showing_song {

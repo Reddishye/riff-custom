@@ -197,6 +197,10 @@ impl NavigationPanel {
             num_fixed_entries,
         };
         panel.update_playing();
+        // The app opens on a library section without a transition event.
+        if let Some(page) = panel.model.current_home_page() {
+            panel.select_home_page(page);
+        }
         panel
     }
 
