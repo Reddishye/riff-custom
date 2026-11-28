@@ -292,6 +292,10 @@ impl LyricsComponent {
         if self.shared.borrow().key_source == KeySource::Environment {
             return;
         }
+        #[cfg(debug_assertions)]
+        if crate::app::demo::enabled() {
+            return;
+        }
         let service = Arc::clone(&self.service);
         let shared = Rc::clone(&self.shared);
         let view = self.view.clone();

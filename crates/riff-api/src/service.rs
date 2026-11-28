@@ -1284,6 +1284,12 @@ impl ApiService {
             return None;
         }
 
+        // The demo catalog's art is generated, never fetched or cached.
+        #[cfg(debug_assertions)]
+        if url.starts_with("demo:") {
+            return crate::demo::art::texture(url, width, height);
+        }
+
         let disk_key = Self::image_key(url);
         let tex_key = format!("{disk_key}:{width}x{height}");
 

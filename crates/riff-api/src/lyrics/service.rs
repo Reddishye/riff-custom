@@ -146,6 +146,14 @@ impl LyricsService {
     }
 
     pub async fn fetch(&self, query: &LyricsQuery) -> Result<Arc<Lyrics>, LyricsError> {
+        // The demo catalog's songs never reach a lyrics service.
+        #[cfg(debug_assertions)]
+        if query.track_id.starts_with(crate::demo::catalog::PREFIX) {
+            return crate::demo::lyrics_for(&query.track_id)
+                .map(Arc::new)
+                .ok_or(LyricsError::NotFound);
+        }
+
         if let Some(cached) = self.cached(&query.track_id) {
             return cached;
         }

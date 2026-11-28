@@ -17,6 +17,13 @@ impl LoginModel {
     }
 
     pub fn try_autologin(&self) {
+        #[cfg(debug_assertions)]
+        if crate::app::demo::enabled() {
+            let user = riff_api::demo::catalog::USER_ID.to_owned();
+            self.dispatcher
+                .dispatch(SessionAction::LoginSucceeded(user).into());
+            return;
+        }
         self.dispatcher
             .dispatch(SessionAction::TryLogin(LoginMethod::Saved).into());
     }

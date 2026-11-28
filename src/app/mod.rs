@@ -38,6 +38,9 @@ use pin_store::PinStore;
 #[cfg(debug_assertions)]
 mod dev_tools;
 
+#[cfg(debug_assertions)]
+pub mod demo;
+
 pub struct App {
     settings: RiffSettings,
     builder: gtk::Builder,
@@ -68,12 +71,18 @@ impl App {
 
         let settings_store = SettingsStore::new();
 
-        let api_service = Arc::new(riff_api::spotify_service(
+        #[allow(unused_mut)]
+        let mut api_service = Arc::new(riff_api::spotify_service(
             token_provider,
             session_token_provider,
             megabytes(settings_store.uint(Setting::MemoryCacheSizeMb)),
             megabytes(settings_store.uint(Setting::DiskCacheSizeMb)),
         ));
+        #[cfg(debug_assertions)]
+        if demo::enabled() {
+            warn!("Demo mode: invented catalog, no account");
+            api_service = Arc::new(riff_api::demo::demo_service());
+        }
 
         let dispatcher = Dispatcher::new(sender.clone());
         settings_store.watch(move |changed| {
@@ -112,7 +121,8 @@ impl App {
             sender.clone(),
         );
 
-        let components: Vec<Box<dyn EventListener>> = vec![
+        #[allow(unused_mut)]
+        let mut components: Vec<Box<dyn EventListener>> = vec![
             Box::new(PlayerNotifier::new(
                 Dispatcher::new(sender.clone()),
                 player_command_sender.clone(),
@@ -127,9 +137,23 @@ impl App {
                 Rc::clone(&model),
                 Dispatcher::new(sender.clone()),
             )),
-            App::make_mpris(Rc::clone(&model), sender.clone()),
             App::make_inhibitor(&builder, Rc::clone(&model)),
         ];
+        // The demo must not show up in the desktop's media controls.
+        #[cfg(debug_assertions)]
+        let demo = demo::enabled();
+        #[cfg(not(debug_assertions))]
+        let demo = false;
+        if !demo {
+            components.push(App::make_mpris(Rc::clone(&model), sender.clone()));
+        }
+        #[cfg(debug_assertions)]
+        if demo {
+            components.push(Box::new(demo::DemoDriver::new(
+                Rc::clone(&model),
+                Dispatcher::new(sender.clone()),
+            )));
+        }
         let components = components
             .into_iter()
             .chain([Box::new(engine_setup) as Box<dyn EventListener>])

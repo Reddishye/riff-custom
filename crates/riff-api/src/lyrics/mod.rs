@@ -88,6 +88,8 @@ pub enum Source {
     LrcLib,
     /// Lyrica, with the catalogue it found the lyrics in.
     Lyrica(String),
+    /// Invented lyrics of the demo catalog (debug builds).
+    Demo,
     Unknown,
 }
 
@@ -101,6 +103,7 @@ impl Source {
             Source::LrcLib => "LRCLIB".into(),
             Source::Lyrica(upstream) if !upstream.is_empty() => format!("Lyrica ({upstream})"),
             Source::Lyrica(_) => "Lyrica".into(),
+            Source::Demo => "Demo lyrics".into(),
             Source::Unknown => "Unknown source".into(),
         }
     }

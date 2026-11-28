@@ -75,6 +75,14 @@ impl PlayerNotifier {
             SessionStatus::LoggedOut => Some(Command::Logout),
             _ => None,
         };
+        #[cfg(debug_assertions)]
+        let command = command.filter(|c| {
+            let login = matches!(c, Command::Restore | Command::InitLogin);
+            if login && crate::app::demo::enabled() {
+                warn!("Demo mode: not logging in");
+            }
+            !(login && crate::app::demo::enabled())
+        });
         if let Some(command) = command {
             self.send_command_to_local_player(command);
         }

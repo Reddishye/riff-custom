@@ -19,6 +19,10 @@ pub(crate) mod service;
 #[cfg(debug_assertions)]
 pub(crate) mod dev;
 
+/// An invented catalog for screenshots (`RIFF_DEMO=1`).
+#[cfg(debug_assertions)]
+pub mod demo;
+
 pub use error::DomainError;
 pub use providers::spotify::domain::{check_user_profile, UserProfileCheck};
 pub use providers::spotify::{parse_link, spotify_service};

@@ -8,7 +8,7 @@
     Riff is a Spotify client that puts your music library front and center. It features a clean, minimal design that lets you listen distraction-free.
 </p>
 
-![Riff Dark](data/appstream/albums-image-only-dark.png#gh-dark-mode-only)![Riff Light](data/appstream/albums-image-only-light.png#gh-light-mode-only)
+![riff-custom: the library, the now-playing card and the playback bar in the cover's colors](data/screenshots/library.png)
 
 <p align="center">
     <a href="https://flathub.org/apps/details/dev.diegovsky.Riff"><img width="130" alt="Download on Flathub" src="https://flathub.org/api/badge?svg&locale=en"/></a>
@@ -25,6 +25,12 @@ An unofficial fork of Riff, restyled after the [illogical-impulse](https://githu
 - **Now playing card** in the sidebar, with the cover's colors and a spectrum wave of what plays on this device.
 - **Spotify-like search**: top result, songs, and shelves of artists, albums and playlists, with filter chips.
 - The playback bar takes the cover's colors; wavy progress; animations throughout.
+
+| Lyrics | Search | Now Playing |
+| :---: | :---: | :---: |
+| ![Synced lyrics, word by word](data/screenshots/lyrics.png) | ![Search: top result, songs and shelves](data/screenshots/search.png) | ![Now Playing and the queue](data/screenshots/nowplaying.png) |
+
+Screenshots show an invented demo catalog (`./scripts/demo.sh` runs a debug build on it: no account, no network).
 
 ### Install
 

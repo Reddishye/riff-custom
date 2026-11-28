@@ -44,12 +44,22 @@ fn main() {
 
     expose_custom_widgets();
 
-    let gtk_app = gtk::Application::new(Some(config::APPID), ApplicationFlags::HANDLES_OPEN);
+    #[allow(unused_mut)]
+    let mut flags = ApplicationFlags::HANDLES_OPEN;
+    // A demo instance never hands over to (or takes over) a running Riff.
+    #[cfg(debug_assertions)]
+    if app::demo::enabled() {
+        flags |= ApplicationFlags::NON_UNIQUE;
+    }
+    let gtk_app = gtk::Application::new(Some(config::APPID), flags);
     let builder = gtk::Builder::from_resource("/dev/diegovsky/Riff/window.ui");
     let window: libadwaita::ApplicationWindow = builder.object("window").unwrap();
 
     if cfg!(debug_assertions) {
-        window.add_css_class("devel");
+        #[cfg(debug_assertions)]
+        if !app::demo::enabled() {
+            window.add_css_class("devel");
+        }
         gtk_app.set_resource_base_path(Some("/dev/diegovsky/Riff"));
     }
 
