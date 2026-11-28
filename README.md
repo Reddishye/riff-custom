@@ -29,7 +29,7 @@ An unofficial fork of Riff, restyled after the [illogical-impulse](https://githu
 ### Install
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Reddishye/riff-custom/riff-custom/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Reddishye/riff-custom/development/scripts/install.sh | bash
 ```
 
 It builds from source into `~/.local` (no root) and lists the packages to install first if any are missing. It uses Riff's app id, so it keeps an existing Riff login and settings, and its launcher replaces Riff's. Remove it with `./scripts/install.sh --uninstall` from the clone (`~/.local/src/riff-custom`).

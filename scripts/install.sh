@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds and installs riff-custom for the current user (no root needed).
 #
-#   curl -fsSL https://raw.githubusercontent.com/Reddishye/riff-custom/riff-custom/scripts/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Reddishye/riff-custom/development/scripts/install.sh | bash
 #   ./scripts/install.sh               # from a clone
 #   ./scripts/install.sh --uninstall   # remove what it installed
 #
@@ -9,7 +9,7 @@
 #   PREFIX        install prefix (default: ~/.local)
 #   RIFF_SRC      where to clone the sources (default: ~/.local/src/riff-custom)
 #   RIFF_REPO     git URL (default: https://github.com/Reddishye/riff-custom.git)
-#   RIFF_BRANCH   branch to build (default: riff-custom)
+#   RIFF_BRANCH   branch to build (default: development)
 #
 # It installs with the same app id as Riff (dev.diegovsky.Riff), so it shares
 # Riff's login and settings, and its launcher in ~/.local takes precedence
@@ -20,7 +20,7 @@ set -euo pipefail
 PREFIX="${PREFIX:-$HOME/.local}"
 RIFF_SRC="${RIFF_SRC:-$HOME/.local/src/riff-custom}"
 RIFF_REPO="${RIFF_REPO:-https://github.com/Reddishye/riff-custom.git}"
-RIFF_BRANCH="${RIFF_BRANCH:-riff-custom}"
+RIFF_BRANCH="${RIFF_BRANCH:-development}"
 BUILD_DIR="build"
 
 info() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
