@@ -16,6 +16,26 @@
 
 ---
 
+## riff-custom
+
+An unofficial fork of Riff, restyled after the [illogical-impulse](https://github.com/end-4/dots-hyprland) Hyprland dotfiles and with synced lyrics. Not affiliated with Riff, Spotify or Spicy Lyrics.
+
+- **Dotfiles look**: Material 3 layers, shapes and type (Rubik, Gabarito) from the Quickshell shell, and its matugen palette applied live (read from `~/.local/state/quickshell/user/generated/colors.json`; `RIFF_MATUGEN_COLORS` overrides the path).
+- **Lyrics** (<kbd>Ctrl</kbd>+<kbd>L</kbd> or the playback bar): syllable-synced like Spicy Lyrics, from the [Spicy Lyrics API](https://developers.spicylyrics.org) (bring your own free key, stored in the keyring, or `RIFF_SPICY_LYRICS_KEY`), then a [Lyrica](https://github.com/Wilooper/Lyrica) instance (public, custom, or a local container Riff starts), then [LRCLIB](https://lrclib.net). The source is always credited.
+- **Now playing card** in the sidebar, with the cover's colors and a spectrum wave of what plays on this device.
+- **Spotify-like search**: top result, songs, and shelves of artists, albums and playlists, with filter chips.
+- The playback bar takes the cover's colors; wavy progress; animations throughout.
+
+### Install
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Reddishye/riff-custom/riff-custom/scripts/install.sh | bash
+```
+
+It builds from source into `~/.local` (no root) and lists the packages to install first if any are missing. It uses Riff's app id, so it keeps an existing Riff login and settings, and its launcher replaces Riff's. Remove it with `./scripts/install.sh --uninstall` from the clone (`~/.local/src/riff-custom`).
+
+---
+
 > [!NOTE]
 > Requires a Spotify Premium account. Some accounts may not work due to Spotify's new PlayPlay DRM, which is proprietary and cannot be implemented externally.
 
